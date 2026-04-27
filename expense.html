@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Expense Tracker</title>
+
+<!-- ===== LIBRARIES ===== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- ===== FONTS ===== -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage" class="active">
+  <div class="login-box">
+    <h2 id="loginTitle">Smart Expense Tracker</h2>
+    <input placeholder="Username" id="username">
+    <input type="password" placeholder="Password" id="password">
+    <button onclick="login()">Sign In</button>
+    <button class="secondary-btn" onclick="signup()">Sign Up</button>
+  </div>
+</div>
+
+<!-- ===== LOADING OVERLAY ===== -->
+<div id="loading">
+  <div class="spinner"></div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+  <div class="layout">
+    
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <h2 id="sidebarTitle">Smart Expense Tracker</h2>
+      <button onclick="openModal()" id="addTransactionBtn">+ Add Transaction</button>
+      <a onclick="show('dashboard')" id="dashboardLink">Dashboard</a>
+      <a onclick="show('reports')" id="reportsLink">Reports</a>
+      <a onclick="show('budgets')" id="budgetsLink">Budgets</a>
+      <a onclick="show('goals')" id="goalsLink">Goals</a>
+      <a onclick="show('account')" id="accountLink">Account</a>
+    </div>
+    
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div id="dashboard">
+        <div class="cards">
+          <div class="card">
+            <p id="balanceLabel">Balance</p>
+            <h2 id="balance">0</h2>
+          </div>
+          <div class="card">
+            <p id="incomeLabel">Income</p>
+            <h2 id="income" class="green">0</h2>
+          </div>
+          <div class="card">
+            <p id="expenseLabel">Expense</p>
+            <h2 id="expense" class="red">0</h2>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <div class="chart-container">
+            <h3 id="categoryChartTitle">Category Distribution</h3>
+            <canvas id="pie"></canvas>
+          </div>
+          <div class="chart-container">
+            <h3 id="barChartTitle">Income vs Expense</h3>
+            <canvas id="bar"></canvas>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th id="thDate">Date</th>
+              <th id="thType">Type</th>
+              <th id="thCategory">Category</th>
+              <th id="thAmount">Amount</th>
+              <th id="thCurrency">Currency</th>
+              <th id="thAction">Action</th>
+            </tr>
+          </thead>
+          <tbody id="table"></tbody>
+        </table>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="reports" style="display:none;">
+        <h2 id="reportsTitle">Reports</h2>
+        <div style="margin-bottom:15px;">
+          <button onclick="downloadPDF()" id="downloadPDFBtn">Download PDF</button>
+          <button onclick="downloadExcel()" id="downloadExcelBtn">Download Excel</button>
+        </div>
+      </div>
+
+      <!-- BUDGETS -->
+      <div id="budgets" style="display:none;">
+        <h2 id="budgetsTitle">Budgets</h2>
+        <table>
+          <thead>
+            <tr>
+              <th id="budgetCat">Category</th>
+              <th id="budgetLimit">Budget</th>
+              <th id="budgetSpent">Spent</th>
+              <th id="budgetRemaining">Remaining</th>
+            </tr>
+          </thead>
+          <tbody id="budgetTable"></tbody>
+        </table>
+      </div>
+<!-- SAVING GOALS -->
+<div id="goals" style="display:none;">
+  <div class="goals">
+
+    <h2 id="goalsTitle">🎯 Saving Goals</h2>
+
+    <div class="goal-form">
+        <input type="text" id="goalName">
+<input type="number" id="goalAmount">
+<button onclick="addGoal()" id="createGoalBtn">Create Goal</button>
+    </div>
+
+    <div id="goalList"></div>
+
+  </div>
+</div>
+      <!-- ACCOUNT -->
+      <div id="account" style="display:none;">
+        <div class="account-card">
+          <h3 id="preferencesLabel">Preferences</h3>
+          <label id="languageLabel">Language</label>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="ur">Urdu</option>
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+          </select>
+          <button onclick="changeLanguage()" id="updateLanguageBtn">Update Language</button>
+
+          <label id="themeLabel">Theme</label>
+          <select id="theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+          <button onclick="changeTheme()" id="updateThemeBtn">Update Theme</button>
+        </div>
+
+        <div class="account-card">
+          <button onclick="logout()" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL FOR ADDING TRANSACTION ===== -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <select id="type">
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+    </select>
+
+    <select id="cat">
+      <option id="selectCategoryOption" value="" disabled selected>Select Category</option>
+      <option>Shopping</option>
+      <option>Bills</option>
+      <option>Travel</option>
+      <option>Entertainment</option>
+      <option>Others</option>
+    </select>
+
+    <input id="amount" type="number" placeholder="Amount">
+
+    <select id="currency">
+      <option value="PKR">PKR</option>
+      <option value="USD">USD</option>
+      <option value="EUR">EUR</option>
+      <option value="GBP">GBP</option>
+    </select>
+
+    <button onclick="add()">Add</button>
+    <button onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
